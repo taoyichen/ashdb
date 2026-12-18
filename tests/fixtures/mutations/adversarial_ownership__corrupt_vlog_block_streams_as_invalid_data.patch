@@ -1,0 +1,15 @@
+diff --git a/src/vlog.rs b/src/vlog.rs
+index e667084..3225904 100644
+--- a/src/vlog.rs
++++ b/src/vlog.rs
+@@ -327,9 +327,7 @@ impl Read for VlogRangeReader {
+                 // reader can tell corruption from a transient IO fault, as
+                 // to_vec/read_at already can.
+                 crate::error::Error::Io(io_error) => io_error,
+-                crate::error::Error::Corrupt(message) => {
+-                    io::Error::new(io::ErrorKind::InvalidData, message)
+-                }
++                crate::error::Error::Corrupt(message) => io::Error::other(message),
+                 other => io::Error::other(other.to_string()),
+             })?;
+             self.block_start = block_start;

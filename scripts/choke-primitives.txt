@@ -1,0 +1,67 @@
+# The NORMATIVE list of filesystem primitives the R5 choke bans outside the
+# fsops modules (constitution R5, DESIGN.md §6b). One clippy path per line;
+# '#' comments and blank lines ignored.
+#
+# This file is the single normative surface for the ban (R4):
+#   - spec-conformance.sh diffs it two-way against clippy.toml's
+#     disallowed-methods list, so pruning either side reddens.
+#   - choke-selftest.sh compiles scripts/choke-probe.rs (which must call
+#     EVERY path here) and asserts clippy actually flags each one — a
+#     POSITIVE CONTROL over the CONFIG and TOOLCHAIN surface: a pruned
+#     clippy.toml, a path that stopped resolving, a Cargo.toml
+#     [lints.clippy] relaxation, a .cargo/config rustflag, a clippy release
+#     renaming the lint. It compiles its OWN crate, so it structurally
+#     CANNOT see attribute suppression written in this repo's source —
+#     that is covered separately by liveness-choke-check.sh, which re-runs
+#     clippy over the real crate with --force-warn.
+#
+# SCOPE, stated honestly. These are the operations §6b governs: what can
+# CREATE, DELETE, RENAME, TRUNCATE or RE-TIME a file, plus the Unix
+# extension traits that can smuggle O_CREAT/O_TRUNC into an `open` (round-5
+# re-audit: OpenOptionsExt::custom_flags was an EXISTING idiomatic bypass,
+# so the residual could not honestly be called "a NEW std API"). Deliberately
+# NOT here, and why: ownership (chown/fchown/lchown) and chroot change
+# metadata §6b does not govern and the engine never calls them;
+# File::sync_all/sync_data are durability, not mutation of the namespace or
+# of file identity; opening for read mutates nothing.
+#
+# THE RESIDUALS, honestly. Two of them:
+#   (a) A mutating std API not on this list — newly stabilized, or missed by
+#       this review. The positive control proves the listed bans still fire;
+#       it cannot prove the list is complete. Completeness is a human
+#       judgment, re-made whenever §6b or the toolchain changes.
+#   (b) IN-PLACE CONTENT writes through an already-open handle
+#       (io::Write / FileExt::write_at on a File the engine legitimately
+#       holds). These CANNOT be banned — writing segments and vlogs is what
+#       the engine does. This choke governs the NAMESPACE (create, delete,
+#       rename, truncate, re-time), not the bytes inside a handle. That a
+#       published file is never reopened for writing is a protocol property
+#       (§4 immutability + the post-publish deletion ban), backed by
+#       per-block CRC detection — not by this list.
+
+std::fs::copy
+std::fs::create_dir
+std::fs::create_dir_all
+std::fs::hard_link
+std::fs::remove_dir
+std::fs::remove_dir_all
+std::fs::remove_file
+std::fs::rename
+std::fs::set_permissions
+std::fs::soft_link
+std::fs::write
+std::fs::File::create
+std::fs::File::create_new
+std::fs::File::set_len
+std::fs::File::set_modified
+std::fs::File::set_permissions
+std::fs::File::set_times
+std::fs::OpenOptions::append
+std::fs::OpenOptions::create
+std::fs::OpenOptions::create_new
+std::fs::OpenOptions::truncate
+std::fs::DirBuilder::create
+std::os::unix::fs::symlink
+std::os::unix::fs::OpenOptionsExt::custom_flags
+std::os::unix::fs::OpenOptionsExt::mode
+std::fs::File::options

@@ -1,0 +1,24 @@
+# cargo-deny.  SINGLE NORMATIVE SURFACE (R4) for supply chain.
+#
+# This crate has ZERO dependencies by policy, so every check below is a
+# tripwire on that policy rather than a filter over a dependency tree: the
+# day something is added, these decide whether it may be.
+[licenses]
+allow = ["MIT"]
+confidence-threshold = 1.0
+
+[bans]
+# A dependency tree of exactly one crate is the invariant.  `multiple-versions`
+# and `wildcards` cannot fire while that holds, and become meaningful the
+# moment it stops.
+multiple-versions = "deny"
+wildcards = "deny"
+
+[advisories]
+# Any advisory against anything in the tree is a hard failure.  With zero
+# dependencies the only candidate is ashdb itself.
+yanked = "deny"
+
+[sources]
+unknown-registry = "deny"
+unknown-git = "deny"

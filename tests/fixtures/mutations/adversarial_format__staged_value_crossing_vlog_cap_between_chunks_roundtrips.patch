@@ -1,0 +1,13 @@
+diff --git a/src/database.rs b/src/database.rs
+index 1742212..b8db9ea 100644
+--- a/src/database.rs
++++ b/src/database.rs
+@@ -501,7 +501,7 @@ impl Database {
+                 return Err(Error::StagingLost(cause));
+             }
+             total_len += read as u64;
+-            if state.writer.data_len() >= self.options.vlog_cap_bytes {
++            if false {
+                 // Roll: close the open span, seal the full vlog, start anew.
+                 let start = span_start.take().expect("open span at roll");
+                 let relative_path = state.relative_path.clone();

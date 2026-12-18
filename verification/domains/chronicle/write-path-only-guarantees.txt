@@ -1,0 +1,49 @@
+# NORMATIVE registry of WRITE-PATH-ONLY GUARANTEES that chronicle rests on.
+#
+# THE SHAPE, stated once so it stops being re-invented per instance:
+#
+#   A property P holds only because the WRITE path obeys a constraint C that
+#   the READ path neither enforces nor promises.  Withdraw C and P falls,
+#   while other properties -- the ones carried by a check the read path
+#   really does perform -- stand.  Which side of that line a property lands
+#   on is the whole content of the family; recording it in prose is how it
+#   gets re-litigated every round.
+#
+# TWO INSTANCES ARE ALREADY IN HAND and they are the same shape:
+#   * the LEB128 encoder is canonical, the decoder is not (DESIGN.md 3b);
+#   * CRC-32 of `FF FF FF FF` followed by any number of zero bytes is always
+#     0xFFFFFFFF, which is why an explicit length field is load-bearing
+#     rather than redundant (storage-engine's finding, not chronicle's).
+#
+# FORMAT, one row per guarantee:
+#
+#   <name> | <provider-domain>:<provider-path> | <withdrawal-witness> | <survival-witness> | reason: <text>
+#
+#   withdrawal-witness  a `check` in models/alloy/ChronicleObjectsRefutability.als
+#                       whose SAT verdict IS the demonstration that P falls.
+#   survival-witness    a `check` in models/alloy/ChronicleObjects.als whose
+#                       UNSAT verdict shows what stands without C.
+#   Both `-` means this domain models no property resting on the guarantee;
+#   the row is then recorded for the family's sake only and its provider
+#   MUST be another domain.
+#
+# HOOK (R1 requires every table to name its own hook):
+#   scripts/assert-write-path-only-guarantee-registry.py
+#     - every named witness must exist as a command in the named file;
+#     - its verdict in that run's receipt.json must match the declared
+#       polarity (a row cannot claim a demonstration that did not happen);
+#     - the row set must equal the WritePathOnlyGuarantee atom set in the
+#       generated Alloy facts, both directions;
+#     - a row whose provider is THIS domain may not use `-`: a guarantee we
+#       provide and depend on must be modelled here.
+#
+# OWNERSHIP BOUNDARY (the session contract 7b), MECHANISED RATHER THAN PROMISED:
+# a row provided by another domain must carry `-` for both witnesses.  This
+# domain therefore cannot record a verdict about a guarantee it does not
+# own, and no sibling's work can redden this gate through this table.
+
+ByteUniquenessOfEqualRecords | storage-engine:src/varint.rs | DeduplicationSurvivesANonCanonicalEncoder | ChronicleC4_NoWrongContentServedEvenWithNonCanonicalEncoder | reason: tree object keys are the sha256 of bytes containing three varints, so logically equal trees hash equally ONLY because the encoder picks the minimal form; the read path accepts a redundant zero group. Identity and deduplication fall; safety stands, because every content-addressed class re-hashes what it streamed.
+
+DecoderSemanticAgreement | chronicle:src/bin/chronicle/repository.rs | TreeParsePathIsVerifiedWithoutAssumingAgreement | ChronicleC12_TreeAndCommitParsePathsUseDifferentDecoders | reason: the tree parse path runs chronicle's own varint decoder, the commit path runs the engine's. Their overflow guards agree today by COPY, not by a shared site. Any verification of the engine's decoder transfers to the tree path only under an assumption nothing mechanical enforces.
+
+BlockExtentDeterminedByLength | storage-engine:src/checksum.rs | - | - | reason: EXTERNAL to this domain, recorded so the family is complete rather than to be reasoned about here. CRC-32 cannot distinguish `FF FF FF FF` from that prefix followed by trailing zeros, so a block's extent rests on the explicit length field the writer emits. chronicle asserts nothing about it; the storage-engine domain owns both the fact and any verdict.

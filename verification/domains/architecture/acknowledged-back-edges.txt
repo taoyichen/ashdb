@@ -1,0 +1,29 @@
+# NORMATIVE list of dependency edges that are allowed to close a cycle in the
+# ashdb module graph.  One `<source module> -> <target module>` per line, in
+# the extractor's module identifiers (`<crate>::<module>`, root = `<crate>::crate`).
+# '#' comments and blank lines ignored.
+#
+# WHY THIS FILE EXISTS.  The real graph is not acyclic today (see
+# LEDGER.md, finding A-1).  Two ways to handle that were available:
+#
+#   (a) let `check ModuleGraphIsAcyclic` fail.  The gate is then red on every
+#       run forever, which trains everyone to ignore it -- the decorative
+#       hook this project keeps catching, in its other polarity.
+#   (b) register the cycle-closing edges that exist NOW, and check that the
+#       graph MINUS them is acyclic.  A newly introduced cycle then reddens,
+#       and removing a back edge shrinks this file.
+#
+# (b) is what is implemented.  Two properties keep it from becoming a
+# dumping ground:
+#
+#   - The extractor DIES if a line here names an edge that is not in the
+#     real graph.  A stale row cannot survive the edge being deleted, so
+#     this file cannot silently accumulate history (R4: the ledger records
+#     history, the normative surface records now).
+#   - Every line must carry a `reason:` on the same line.  A registration
+#     with no stated reason is rejected by the extractor.
+#
+# src/ is frozen for this campaign (the engineering notes), so the entry below is
+# registered, not fixed.
+
+ashdb::batch -> ashdb::database  reason: WriteBatch::stage borrows database::StagedValue while database::commit consumes batch::{Op, WriteBatch}; the staging handle and the batch that carries it are mutually referential (finding A-1)

@@ -1,0 +1,39 @@
+# typos configuration.  SINGLE NORMATIVE SURFACE (R4) for spelling.
+#
+# Every entry below is a word this repository means, not a word it got
+# wrong.  The distinction matters: a spell checker whose dictionary is
+# padded with real mistakes stops being able to find real mistakes, so
+# each identifier here carries what it is.
+[default.extend-identifiers]
+als = "als"          # the Alloy source extension, written constantly in prose
+ABD = "ABD"          # Attiya-Bar-Noy-Dolev, the register algorithm named in ARCHITECTURE section 18
+pendings = "pendings"  # this codebase's deliberate plural for pending versions
+unparseable = "unparseable"  # accepted spelling; used consistently across the quota scripts
+# Rocq hypothesis names.  The convention is H<what-it-is-about>, so these are
+# identifiers introduced by `as [Hshift Hten]` and friends -- naming them here
+# rather than excluding .v keeps the rest of the proof prose spell-checked.
+Hten = "Hten"
+# Same convention as Hten above; named individually because a reason
+# shared by a block is a reason the strictness gate cannot see.
+Hge = "Hge"
+# Same convention as Hten above.
+Hsa = "Hsa"
+# A TEST FUNCTION NAME, not a misspelling: src/database.rs:2206 defines
+# publish_protocol_post_wait_restat_catches_vanished_final_file, and
+# the handoff notes cites it.  I "fixed" the citation to restart before checking,
+# which pointed the handoff at a function that does not exist -- a spell
+# checker cannot tell an abbreviation in an identifier from an error, and
+# acting on its suggestion without looking is how a correct cross-reference
+# gets broken.  Reverted; see [default.extend-words] below.
+
+[default.extend-words]
+# WORDS INSIDE longer identifiers.  extend-identifiers only matches a whole
+# identifier, so a fragment like `restat` in
+# publish_protocol_post_wait_restat_catches_vanished_final_file needs this
+# section instead -- learned by adding it to the wrong one first.
+restat = "restat"
+
+[files]
+extend-exclude = [
+    "target/**",
+]

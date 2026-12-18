@@ -1,0 +1,13 @@
+diff --git a/src/database.rs b/src/database.rs
+index 8801f92..de0381f 100644
+--- a/src/database.rs
++++ b/src/database.rs
+@@ -287,7 +287,7 @@ impl<'a> MergeHeartbeat<'a> {
+     /// Best-effort: the pre-publish liveness protocol is the enforcement
+     /// point — a file already reaped surfaces there as the terminal error.
+     fn beat(&mut self, created_segments: &[PathBuf], created_vlogs: &[PathBuf]) {
+-        if self.interval.is_zero() || self.last_beat.elapsed() < self.interval {
++        if true {
+             return;
+         }
+         self.beat_now(created_segments, created_vlogs);

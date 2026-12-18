@@ -1,0 +1,15 @@
+diff --git a/src/database.rs b/src/database.rs
+index 631e248..a6e55fc 100644
+--- a/src/database.rs
++++ b/src/database.rs
+@@ -755,9 +755,7 @@ impl Database {
+                 let mut guard = poisoned.into_inner();
+                 if let Some(state) = guard.take() {
+                     let relative = state.relative_path.clone();
+-                    if let Err(error) = state.writer.seal() {
+-                        self.poison_vlog(&relative, &error.to_string());
+-                    }
++                    drop(state);
+                 }
+                 guard
+             }

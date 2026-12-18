@@ -1,0 +1,51 @@
+# Dead vocabulary (the earlier design notes §4.2a): every time a mechanism is
+# deleted, add the phrases that describe it here IN THE SAME COMMIT (R4).
+# spec-conformance.sh greps DESIGN.md, README.md, the engineering notes,
+# the earlier design notes, src/, scripts/, tests/ and distributed/ for each line
+# (this file excepted);
+# any hit is a failure. Fixed strings, one per line.
+#
+# chronicle's application-level blob chunking layer (deleted by §10g):
+1MB 分块
+blob 按 1MB
+chunk/<sha256
+ChunkUploader
+ChunkedReader
+recipe（
+# pre-round-5 staged-vlog check (must OPEN, not stat — DESIGN §10 fix ledger):
+stat 全部新引用
+# v4-draft Value pinning (superseded by per-vlog pins, §10d):
+外置 Value 持 `Arc<Snapshot>`
+# forbidden merge policy as a *description of current behavior* (the warning
+# clause "勿回退" is allowed and does not contain this exact phrase):
+merge cheapest adjacent pair
+# phase-one manifest format:
+manifest_version u32 =1
+
+# The attribute-suppression grep, deleted in round 6 when the choke moved to
+# a forced call-site scan (`--force-warn`). It survived in 18 descriptions,
+# including the engineering notes's constitution R5, because this gate could not see
+# those files. Registering its phrases is what makes the deletion stick.
+豁免面 grep
+封闭族正则
+exemption surface
+allow/expect over the lint
+
+# FileClass variants that never shipped (the enum converged on four):
+SealedStagedVlog
+
+# distributed/ campaign, mechanisms deleted during review rounds 1-4.
+# Each phrase described a rule that no longer exists; a hit means some
+# prose still teaches the dead version (2026-08-17, review r4[20]).
+bounded_staleness
+prepare 到达各成员的**顺序无关**
+稳态读写零控制面交互
+双值文件（watermark + serving
+
+# distributed/ 的 TLC 跑参：2026-08-20 改为读配额变量（保守默认，
+# 单一实现位点 distributed/scripts/tlc-resource-quota.sh）。
+# 注意 s2 的告诫：死词汇门禁**埋不掉活散文仍需引用的词**。本条目断言的是
+# "这个字符串不得出现"，不是"这个机制没了"；若扫描域将来扩到
+# verification/，本条目会被自己的提案文本引爆——届时删条目，不加排除项
+# （排除拼写集正是 R5 禁止的东西）。
+-workers auto

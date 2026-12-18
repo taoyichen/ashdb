@@ -1,0 +1,50 @@
+# Ruff at maximum strictness.  SINGLE NORMATIVE SURFACE (R4) for Python in
+# this repository; verification/scripts/assert-lint-strictness-is-maximal.sh
+# proves `select = ["ALL"]` is still what it says.
+#
+# ALL means every rule ruff implements, including the ones a future release
+# adds -- chosen over an enumeration precisely so new rules arrive switched
+# ON and have to be dealt with, rather than waiting to be noticed.
+target-version = "py313"
+line-length = 100
+
+[lint]
+select = ["ALL"]
+
+# Exceptions are a CLOSED TABLE.  Every entry carries the reason it cannot
+# simply be fixed; anything absent from this list must be fixed in the code.
+ignore = [
+    # These two pairs are mutually exclusive BY CONSTRUCTION -- ruff itself
+    # warns that enabling both is contradictory.  Picking one of each is not
+    # a relaxation; leaving both on would silently disable one at random.
+    "D203",    # incompatible with D211 (no-blank-line-before-class)
+    "D213",    # incompatible with D212 (multi-line-summary-first-line)
+    # The gate scripts ARE command-line programs whose output is the
+    # verdict a human and a CI step read.  Cargo.toml already carries the
+    # same exemption for the Rust CLI (print_stdout = "allow").
+    "T201",    # print
+    # This repository carries no copyright headers, by choice, in any
+    # language.  Adding them to Python alone would be inconsistent.
+    "CPY001",  # missing-copyright-notice
+]
+# DELIBERATELY NOT IGNORED, though a bilingual repository is the usual
+# reason to: RUF001/002/003 (ambiguous unicode).  The supervisor shipped a
+# commit on 2026-08-20 whose python edit died on a full-width quotation mark
+# that had crept into a source string -- U+FF0C where U+002C was meant.
+# These rules are the mechanical form of that failure.  Chinese text that is
+# genuinely intended gets `# noqa: RUF001` with a reason at its own site.
+
+[lint.per-file-ignores]
+# Entries must name the file and the reason, and are reviewed the same way a
+# `# shellcheck disable=` site is.
+#
+# verification/scripts/ is a directory of standalone gate programs, not a
+# python package.  INP001 wants an __init__.py, which would make them
+# importable as a package and is exactly what they are not -- they are
+# invoked as `python3 <path>` by shell gates.  The one module that IS
+# imported (domain_fixture_harness) is reached by mypy_path, not by
+# packaging.
+"verification/scripts/*.py" = ["INP001"]
+
+[format]
+quote-style = "double"

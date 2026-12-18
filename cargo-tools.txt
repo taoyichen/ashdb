@@ -1,0 +1,12 @@
+# Development tools installed with `cargo install`, declared here because
+# Brewfile cannot express them.
+#
+# These are DEV tools, not crate dependencies: `cargo tree` still shows
+# only ashdb, and the zero-external-dependency rule governs the shipped
+# artifact, not the environment that builds it.
+#
+# Install: xargs -a cargo-tools.txt cargo install
+# Verified by: verification/scripts/assert-toolchain-is-declared.sh
+
+cargo-deny
+cargo-mutants

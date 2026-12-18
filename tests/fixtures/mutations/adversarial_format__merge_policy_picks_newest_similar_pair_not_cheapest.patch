@@ -1,0 +1,13 @@
+diff --git a/src/database.rs b/src/database.rs
+index 654785b..59a4071 100644
+--- a/src/database.rs
++++ b/src/database.rs
+@@ -36,7 +36,7 @@ fn select_merge_pair(runs: &[RunMetadata], ratio: u64) -> usize {
+     for index in 0..runs.len() - 1 {
+         let smaller = runs[index].file_len.min(runs[index + 1].file_len);
+         let larger = runs[index].file_len.max(runs[index + 1].file_len);
+-        if larger <= smaller.saturating_mul(ratio) {
++        if false && larger <= smaller.saturating_mul(ratio) {
+             return index;
+         }
+     }

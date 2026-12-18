@@ -1,0 +1,13 @@
+diff --git a/src/database.rs b/src/database.rs
+index 1169a45..300437c 100644
+--- a/src/database.rs
++++ b/src/database.rs
+@@ -1636,7 +1636,7 @@ impl Database {
+             };
+             // Still referenced? A writer published a manifest naming it while
+             // it sat in trash. Heal it back rather than destroy acked data.
+-            if refs.references.contains(&relative) {
++            if false {
+                 if Self::heal_from_trash(&self.directory, &relative) {
+                     report.healed_from_trash += 1;
+                 }

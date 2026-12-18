@@ -1,0 +1,49 @@
+# Clippy finding ratchet (R1 closed table).
+#
+# Cargo.toml turns on every clippy group -- all, pedantic, nursery, cargo.
+# That is 384 findings on code that is FROZEN: a file whose binding row is
+# NONE cannot be edited, so these cannot be fixed without breaking the rule
+# that code comes after a verified model.  Denying them would make every
+# gate red on code nobody is permitted to touch.
+#
+# So the count is pinned per file and may only DECREASE.
+# assert-clippy-findings-only-decrease.sh refuses an increase, and refuses
+# a file that is bound (MODEL-CODE-BINDING.txt) yet still nonzero -- a
+# graduated file must reach zero in the same round, or the ratchet becomes
+# a floor.
+#
+# Format: "<count> <path>"
+
+91 src/database.rs
+42 src/view.rs
+39 src/vlog.rs
+17 src/bin/ashdb.rs
+16 src/bin/chronicle/repository.rs
+15 src/segment.rs
+0 tests/checksum_differential.rs
+12 src/error.rs
+0 tests/adversarial_ownership.rs
+11 src/format.rs
+0 tests/varint_differential.rs
+10 src/fsops.rs
+0 src/checksum.rs
+9 src/directory.rs
+0 tests/common/mod.rs
+0 tests/adversarial_format.rs
+7 src/writer.rs
+7 src/batch.rs
+0 tests/external_values.rs
+0 tests/model.rs
+0 tests/concurrency.rs
+5 src/bin/chronicle/sha256.rs
+5 src/bin/chronicle/main.rs
+0 tests/protocol.rs
+0 tests/review2.rs
+0 tests/adversarial_liveness.rs
+0 src/varint.rs
+0 tests/chronicle.rs
+0 tests/basic.rs
+2 src/manifest.rs
+2 src/bin/chronicle/fsops.rs
+0 tests/crash.rs
+0 tests/chronicle_kill.rs

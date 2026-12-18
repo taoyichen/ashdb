@@ -1,0 +1,13 @@
+diff --git a/src/database.rs b/src/database.rs
+index 1742212..751cb6a 100644
+--- a/src/database.rs
++++ b/src/database.rs
+@@ -565,7 +565,7 @@ impl Database {
+         // StagedValueExpired (F19).
+         for op in batch.ops.values() {
+             if let Op::PutStaged { staged, .. } = op {
+-                if staged.handle_id != self.handle_id {
++                if true {
+                     return Err(Error::StagedValueForeignHandle);
+                 }
+                 if let Ok(poisoned) = self.poisoned_vlogs.lock() {

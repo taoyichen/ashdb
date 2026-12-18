@@ -1,0 +1,56 @@
+# markdownlint at maximum strictness.  SINGLE NORMATIVE SURFACE (R4) for
+# Markdown; the strictness gate proves no rule was switched off here.
+#
+# `default: true` turns on every rule markdownlint implements, including
+# ones a future release adds.
+---
+config:
+  default: true
+  # Line length: the prose in this repository is hard-wrapped by hand and
+  # tables and code blocks are not wrappable at all.  100 matches .ruff.toml
+  # so one number governs the whole repository.
+  MD013:
+    line_length: 100
+    code_blocks: false
+    tables: false
+    headings: true
+  # Duplicate headings are legitimate ACROSS sections in the ledgers, where
+  # every round repeats the same sub-headings under a different round.
+  MD024:
+    siblings_only: true
+  # This repository's documents are Chinese and English mixed; the rule
+  # checks first-line-is-a-top-level-heading, which the generated blocks in
+  # the ledgers deliberately violate.
+  MD041: false
+# Repository-wide scope for the bare `markdownlint-cli2` invocation that
+# check.sh runs.
+#
+# TO LINT A SUBSET, PASS --no-globs.  Without it markdownlint-cli2 UNIONS
+# the CLI paths with this list, so `markdownlint-cli2 "distributed/**/*.md"`
+# silently lints the whole repository -- the exit code is then global, a
+# domain can be clean and still see exit 1, and every domain sees everyone
+# else's findings.  s2 measured this (2026-08-20) after I handed all three
+# domains an invocation that did not scope.
+#
+#     markdownlint-cli2 --no-globs "distributed/*.md"
+globs:
+  - "**/*.md"
+ignores:
+  - "target/**"
+  - ".git/**"
+  # VENDOR ARTIFACT, not this repository's markdown.  The file is written by
+  # the code-graph-mcp plugin: adopt() composes it as its MANAGED_BY marker
+  # line plus the plugin's shipped template and REPLACES the file whenever the
+  # bytes differ, on SessionStart.  Measured 2026-08-20: the on-disk copy is
+  # byte-for-byte that composition, so every one of its 30 findings is the
+  # vendor's markdown style -- 9 MD003 alone come from the marker comment
+  # pushing the YAML front matter off line 1, which makes the parser read
+  # "name: ..." plus "---" as a setext heading and every real heading a style
+  # violation.  Fixing them here would be reverted by the next refresh, and
+  # the repository would go red again with nobody watching.  The file is also
+  # untracked (see .gitignore) for the same reason: a tracked copy of an
+  # external tool's docs is a doc-drift generator whose author is outside this
+  # repository, and the copy committed before this change had already gone
+  # stale enough to state that a tool still exists which the plugin had
+  # removed.
+  - ".claude/plugin_code_graph_mcp.md"

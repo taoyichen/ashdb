@@ -1,0 +1,53 @@
+# ShellCheck at maximum strictness.  This file is the SINGLE NORMATIVE
+# SURFACE for what shell code in this repository must satisfy (R4): no
+# invocation anywhere may add -e/-s/-S flags that relax it, and
+# verification/scripts/assert-lint-strictness-is-maximal.sh proves this
+# file still says what it says here.
+#
+# severity=style is the LOWEST threshold shellcheck has, so every finding
+# of every severity is reported.  It is not a style preference; it is the
+# absence of a filter.
+severity=style
+
+# Follow sourced files, and resolve `source=` relative to the SCRIPT rather
+# than to the caller's working directory.  s2 measured that without both of
+# these shellcheck's verdict depends on CWD -- 872 findings from the repo
+# root against 866 from distributed/scripts/, with each run reporting
+# something the other never saw, because `source=./x.sh` resolves against
+# CWD.  Both settings are required: it tested source-path alone and that was
+# not enough.  This is strictly MORE strictness for FOUR FEWER suppressions
+# -- it removes seven SC2154 false positives and four SC1091 disables.
+external-sources=true
+source-path=SCRIPTDIR
+
+# Every optional check, enumerated rather than wildcarded so that a new
+# shellcheck release adding a check makes the strictness gate red instead
+# of silently leaving it off.  Enumerated list as of shellcheck 0.11.x.
+enable=add-default-case
+enable=avoid-negated-conditions
+enable=avoid-nullary-conditions
+enable=check-extra-masked-returns
+enable=check-set-e-suppressed
+enable=check-unassigned-uppercase
+enable=deprecate-which
+enable=quote-safe-variables
+enable=require-double-brackets
+enable=require-variable-braces
+enable=useless-use-of-cat
+
+# NO global disables.  A finding that is genuinely inapplicable is
+# suppressed AT ITS SITE with `# shellcheck disable=SCxxxx` and a reason on
+# the line above -- the reason is mandatory, exactly as it is for the choke
+# primitives.
+#
+# The count is watched by lint-exceptions.txt, whose per-domain totals are
+# produced by verification/scripts/count-lint-suppressions.py and checked by
+# verification/scripts/assert-lint-exceptions-register-is-current.sh, so a
+# later increase is visible rather than silent.
+#
+# This paragraph previously named assert-lint-suppressions-are-justified.sh,
+# WHICH HAS NEVER EXISTED under that name.  The mechanism is real and was
+# reshaped into the register above; the sentence describing it was not, and
+# nothing noticed for as long as it stood -- spec-conformance derives its
+# "every named script exists" check from the engineering notes alone, so a claim of
+# enforcement made in a config file sat outside everything that looks.

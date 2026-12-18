@@ -1,0 +1,13 @@
+diff --git a/src/format.rs b/src/format.rs
+index 307054f..f777e47 100644
+--- a/src/format.rs
++++ b/src/format.rs
+@@ -285,7 +285,7 @@ const MIN_INDEX_ENTRY: usize = 17;
+ pub fn decode_index(buf: &[u8]) -> Result<IndexData> {
+     let mut pos = 0;
+     let n = u32::from_le_bytes(take(buf, &mut pos, 4)?.try_into().unwrap()) as usize;
+-    if n > buf.len() / MIN_INDEX_ENTRY {
++    if false {
+         // A hostile/corrupt count must fail before Vec::with_capacity, not
+         // after a multi-MB preallocation.
+         return Err(Error::Corrupt("n_blocks exceeds index size".into()));

@@ -1,0 +1,72 @@
+# Lint suppression register.
+#
+# Every `# shellcheck disable=`, `# noqa:` and `# type: ignore[...]` in this
+# repository is a place where a maximum-strictness check was overruled.  The
+# total is a NUMBER, and a number can be watched: this file records the count
+# per domain at the moment each domain finished its cleanup, so a later
+# increase is visible rather than silent.
+#
+# Format: "<domain> <shellcheck> <noqa> <type-ignore> <rust-allow> <at-HEAD>"
+#
+# `rust-allow` IS WHATEVER verification/scripts/count-rust-suppressions.sh
+# PRINTS.  s1 and I produced 13, 16 and 20 for one domain from three
+# different patterns, and each of us was right about our own denominator --
+# the same disease as R5's three bypassing spellings, and as the census's
+# `\b` meaning different things to two regex engines.  A quantity meant to
+# be watched cannot be defined by a sentence.  Disagreement with the number
+# is now a bug in that script, not an argument about wording.
+#
+# The fourth field exists because s1 refused to let its row read cleaner than
+# its domain is: storage-engine is 0/0/0 on the three original fields while
+# carrying Rust `#![allow(...)]` attributes that are also a
+# maximum-strictness check being overruled -- sanctioned test-code
+# exemptions, each with a reason, all visible to liveness-choke-check's
+# forced scan, and all structurally invisible to a three-field number.
+# A number that reads cleaner than the thing it measures is worse than no
+# number.
+#
+# A suppression without a reason on its own line is a defect regardless of
+# what this file says -- the reason is a required argument, as it is for the
+# choke primitives.  This register counts; it does not excuse.
+
+
+architecture     0  11   0   0  4adfcc9
+build-config     0   0   0   0  HEAD
+chronicle        0  11   0   3  7926bfb
+distributed      2   4   0   0  1ca45fc
+pipeline         6   1   0   1  HEAD
+storage-engine   0   0   0  21  27d79ef
+
+# Composition of the two 11s (a watched number nobody can decompose is not
+# much better than an unwatched one -- s3's phrasing, and it is right):
+#
+#   S603/S607   3+4 per domain.  argv is built from repository paths and
+#               never from user input; development tools DELIBERATELY go
+#               through PATH resolution, and pinning absolute paths would
+#               break every machine but this one.
+#   C901/PLR09* 4 per domain.  REGISTERED AS DEBT, NOT AS A PRINCIPLED
+#               EXEMPTION.  extract-chronicle-facts.main is 198 statements
+#               and extract-module-graph has six functions over threshold.
+#               Both are the sole source of their domain's facts, and
+#               decomposing them at the end of a very long session is worse
+#               risk than reward -- but they SHOULD be split, and there is
+#               strong cover for doing it: the gates, 18 mutation fixtures,
+#               and a byte-for-byte facts comparison.  Not "the code is
+#               meant to be this way"; "moving it now is the larger risk".
+#
+# distributed's 2/4/0 is FOUR FEWER than it started the day with: the
+# external-sources + source-path settings in .shellcheckrc made four
+# `disable=SC1091` comments unnecessary.  A stricter configuration bought
+# fewer suppressions.
+
+# UNCOVERED SURFACES, registered rather than left silent (s1, 2026-08-20).
+# No linter is configured for these and this repository has not invented a
+# standard for them:
+#     Rocq  .v    6 files
+#     OCaml .ml   2 files   (ocamlformat not installed)
+#     TLA+  .tla  5 files
+#     Alloy .als 10 files
+#     Promela .pml 2 files
+# The model checkers accept or reject them, which is a correctness check
+# and not a style one.  Saying so is the point: "every language at its
+# strictest" is currently true of five languages, not of ten.

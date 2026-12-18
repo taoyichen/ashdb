@@ -1,0 +1,50 @@
+# The LEB128 u64 DECODE RULE: every place it is implemented.  (R1 closed
+# table; the hook that keeps it closed is named at the bottom.)
+#
+# WHY THIS FILE EXISTS.  Finding CH-2 (chronicle's LEDGER.md): chronicle's
+# `TreeReader::read_varint_hashed` is a second, independent implementation
+# of `ashdb::varint::decode_u64`.  It has to be one -- it must feed each
+# byte to a hasher as it reads, so it cannot call a function that takes a
+# slice.  The two overflow guards are word-for-word identical, but that is
+# a COPY, not a shared site: R5 ("one implementation point per cross-cutting
+# rule") is not being executed here, and until this file existed the two
+# could drift apart with nothing turning red.
+#
+# It lives in the ARCHITECTURE domain, not in chronicle, for two reasons.
+# The property is cross-module by nature -- it is the same proposition as
+# A5/A6 (choke-point uniqueness) for a different rule -- and a checker that
+# reads both sites cannot be owned by the domain that owns one of them
+# (the session contract sections 7b and 7c).  Chronicle deliberately
+# does NOT read src/varint.rs for exactly that reason, which is why its
+# model can only NAME the assumption (`DecodersAgreeOnEveryInput`) and not
+# discharge it.  This file is where it gets discharged.
+#
+# WHAT IS COMPARED is the DECISION CORE, not the function body: the bodies
+# legitimately differ in where a byte comes from (a slice with a cursor
+# versus a Read that also updates a hasher).  What may not differ is the
+# arithmetic that decides which byte strings are accepted and what value
+# they denote -- the overflow guard, the accumulate, the continuation test,
+# and the shift step.  Those four are compared after renaming each site's
+# variables to canonical names, which is what the three name columns are
+# for.
+#
+# FORMAT: "<source-path> | <value-var> | <byte-var> | <shift-var> | reason: ..."
+#
+# ACKNOWLEDGED LIMIT, stated rather than papered over.  This table cannot
+# prove it is COMPLETE.  Discovering an unregistered third implementation
+# would need a search for "code shaped like a LEB128 loop", and any such
+# search is a spelling set -- `& 0x7f` finds a copy written the obvious way
+# and misses one written `& 127`.  R5 is explicit that spelling sets cannot
+# be completed, so none is claimed here.  What this table does guarantee is
+# strictly weaker and still worth having: the REGISTERED sites cannot drift
+# apart, and neither can lose the rule, without the gate going red.  A third
+# implementation is a risk this domain carries knowingly.
+
+src/varint.rs | v | b | shift | reason: the engine's decoder, the one s1's Rocq model (Varint.v, decode_is_total) is bound to
+src/bin/chronicle/repository.rs | value | byte | shift | reason: chronicle's TreeReader::read_varint_hashed, which must hash each byte as it reads and so cannot call the engine's; finding CH-2
+
+# HOOK MECHANISM (R1 requires every table to name its own hook):
+#   - closure + core equality  scripts/assert-decode-cores-agree.py
+#   - enforcement              scripts/run-domain-gate.sh, check 7
+#   - red observation          the three mutations recorded in LEDGER.md
+#                              under M-ARCH-2

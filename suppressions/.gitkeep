@@ -1,0 +1,21 @@
+# Justifications for lint suppressions.  Empty is the goal.
+#
+# Policy (user instruction, 2026-08-21): no suppression, no ignore, no
+# disabling or skipping of any check.  Where one genuinely cannot be
+# removed, it needs a file here whose price is deliberately higher than the
+# price of fixing the code -- at least 10,000 Chinese characters of
+# argument, and ten rounds of adversarial review, each from a different
+# perspective, recorded in the file.
+#
+# Enforcement: verification/scripts/assert-suppressions-are-justified.sh.
+# It can check that the price was paid on paper.  It cannot check that the
+# ten rounds happened or that the argument is any good -- those reach only
+# the standing review perspectives, and the gate's header says so.
+#
+# Evidence that removal is usually the cheaper path: three SC2016
+# suppressions in torture-swarm.sh, each carrying a plausible written
+# reason, were deleted outright by turning single-quoted container bodies
+# into quoted heredocs and passing host values as environment.
+#
+# This file keeps the directory tracked so its ownership rule stays live
+# while the directory is -- as it should be -- otherwise empty.

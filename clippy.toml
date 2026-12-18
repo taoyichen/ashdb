@@ -1,0 +1,55 @@
+# R5 choke-point enforcement by NAME RESOLUTION (constitution R5, DESIGN.md
+# §6b). The filesystem primitives enumerated in
+# scripts/choke-primitives.txt — NOT "every mutating std::fs entry point",
+# a claim round-5 re-audit showed false — are banned outside two kinds of
+# place: each crate's `fsops` choke module, and test code. Both carry a
+# module-level allow; scripts/liveness-choke-check.sh re-runs clippy with
+# --force-warn and requires every reported call site to be in one of those
+# places. clippy resolves the callee's PATH, so no spelling,
+# import form (`use std::fs::remove_file;`), or alias (`use std::fs as x;`)
+# can escape — the failure mode that made the previous grep blocklist
+# bypassable (2026-08 round-3 re-audit, cluster D; probes recorded in
+# the handoff notes).
+#
+# check.sh runs `cargo clippy --all-targets -- -D warnings`, so a violation
+# is a build failure, not a warning. Test modules carry their own
+# module-level allow: test files are outside the §6b liveness contract.
+#
+# THIS LIST IS GENERATED FROM scripts/choke-primitives.txt, the single
+# normative surface (R4); spec-conformance.sh diffs the two. Two gates keep
+# the ban alive, covering different surfaces:
+#   - scripts/choke-selftest.sh (positive control) — config and toolchain:
+#     a pruned entry, a path that stopped resolving, a [lints.clippy] level,
+#     a .cargo rustflag, a clippy release renaming the lint.
+#   - scripts/liveness-choke-check.sh — attribute suppression in this
+#     repo's source, by re-running clippy with --force-warn and requiring
+#     every reported call site to be in a sanctioned file.
+# Scope and residual: see choke-primitives.txt.
+disallowed-methods = [
+    { path = "std::fs::copy", reason = "route through fsops (R5 choke) — creates a file" },
+    { path = "std::fs::create_dir", reason = "route through fsops (R5 choke) — creates a directory" },
+    { path = "std::fs::create_dir_all", reason = "route through fsops (R5 choke) — creates directories" },
+    { path = "std::fs::hard_link", reason = "route through fsops (R5 choke) — §4 publish = link-CAS" },
+    { path = "std::fs::remove_dir", reason = "route through fsops (R5 choke) — deletion" },
+    { path = "std::fs::remove_dir_all", reason = "route through fsops (R5 choke) — a tree delete can destroy engine files" },
+    { path = "std::fs::remove_file", reason = "route through fsops (R5 choke) — §6b reap rules" },
+    { path = "std::fs::rename", reason = "route through fsops (R5 choke) — §6 two-phase quarantine/heal" },
+    { path = "std::fs::set_permissions", reason = "route through fsops (R5 choke) — metadata mutation" },
+    { path = "std::fs::soft_link", reason = "route through fsops (R5 choke) — creates a filesystem entry" },
+    { path = "std::fs::write", reason = "route through fsops (R5 choke) — creates/truncates a file" },
+    { path = "std::fs::File::create", reason = "route through fsops (R5 choke) — truncating create" },
+    { path = "std::fs::File::create_new", reason = "route through fsops (R5 choke) — O_EXCL create" },
+    { path = "std::fs::File::set_len", reason = "route through fsops (R5 choke) — truncates an existing file" },
+    { path = "std::fs::File::set_modified", reason = "route through fsops (R5 choke) — §6b liveness signal" },
+    { path = "std::fs::File::set_permissions", reason = "route through fsops (R5 choke) — metadata mutation" },
+    { path = "std::fs::File::set_times", reason = "route through fsops (R5 choke) — unbanned substitute for set_modified — the §6b signal" },
+    { path = "std::fs::OpenOptions::append", reason = "route through fsops (R5 choke) — opens for mutation" },
+    { path = "std::fs::OpenOptions::create", reason = "route through fsops (R5 choke) — creates" },
+    { path = "std::fs::OpenOptions::create_new", reason = "route through fsops (R5 choke) — O_EXCL create" },
+    { path = "std::fs::OpenOptions::truncate", reason = "route through fsops (R5 choke) — destroys contents" },
+    { path = "std::fs::DirBuilder::create", reason = "route through fsops (R5 choke) — creates a directory" },
+    { path = "std::os::unix::fs::symlink", reason = "route through fsops (R5 choke) — creates a filesystem entry" },
+    { path = "std::os::unix::fs::OpenOptionsExt::custom_flags", reason = "route through fsops (R5 choke) — can smuggle O_CREAT/O_TRUNC into an open" },
+    { path = "std::os::unix::fs::OpenOptionsExt::mode", reason = "route through fsops (R5 choke) — sets the creation mode — only meaningful when creating" },
+    { path = "std::fs::File::options", reason = "route through fsops (R5 choke) — the OpenOptions constructor" },
+]

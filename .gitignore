@@ -1,0 +1,10 @@
+/target
+.code-graph/
+__pycache__/
+
+# Written by the code-graph-mcp plugin (MANAGED_BY marker + its shipped
+# template) and replaced on SessionStart whenever the bytes differ, so the
+# repository can neither author nor keep it current.  the engineering notes's pointer to
+# it survives: the plugin regenerates it, and `code-graph-mcp adopt` restores
+# it on a clone that lacks one.
+.claude/plugin_code_graph_mcp.md

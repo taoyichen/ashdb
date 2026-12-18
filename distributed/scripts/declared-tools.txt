@@ -1,0 +1,37 @@
+# Declared external toolchain of this domain's gates (contract row G7).
+#
+# WHY IT IS A DECLARATION AND NOT A DERIVATION.  These tools live outside
+# the repository, so no input manifest can reach them: swapping the TLC jar
+# changes every verdict in this domain and moves nothing that git can see.
+# The answer is not to pretend the manifest covers them -- it is to record
+# WHICH tool produced a verdict, so that a later reader can tell the verdict
+# was produced by a different toolchain than the one in front of it.
+#
+# HONEST LIMIT, registered rather than papered over: nothing mechanically
+# proves this list names every tool the gates invoke.  A regex over shell
+# text cannot tell a command from a word (verification/scripts/
+# assert-toolchain-is-declared.sh says so in its own comment and enumerates
+# for the same reason).  Cross-checking against that repository-wide list
+# was considered and REJECTED: it lives outside this domain root, so reading
+# it would put a file outside the input manifest into this gate's verdict --
+# the very defect the manifest exists to prevent (CONTRACT 7b).  What this
+# file does guarantee is that a DECLARED tool cannot change unnoticed.
+#
+# This file is inside the domain root, so editing it changes the input
+# manifest digest, which retires every evidence record taken before the
+# edit.  That is intended: a different tool table is a different question.
+#
+# FORMAT: <name> <locator> <version-command...>
+#   locator          command:<name>   resolved with `command -v`
+#                    file:<path>      literal path; @TOOLS_ROOT@ expands to
+#                                     FORMAL_VERIFICATION_TOOLS_ROOT
+#   version-command  run verbatim, first output line is recorded; `-` means
+#                    the artifact has no version command and is identified
+#                    by its hash alone
+java command:java java -version
+tla2tools file:@TOOLS_ROOT@/tla2tools.jar -
+spin command:spin spin -V
+alloy command:alloy alloy --version
+coqc command:coqc coqc --version
+python3 command:python3 python3 --version
+gtimeout command:gtimeout gtimeout --version

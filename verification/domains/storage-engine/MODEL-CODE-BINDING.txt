@@ -1,0 +1,44 @@
+# Model -> code binding table for domain: storage-engine  (R1 closed table).
+#
+# THE RULE IT RECORDS: no source file without a row.  A NONE binding means
+# the file has no extracted model yet.  Totality is
+# verification/scripts/assert-model-code-binding-is-total.sh.
+#
+# THIS TABLE IS PER-DOMAIN so the domain that owns a source file also owns
+# the row that unfreezes it.  A single shared table would have made every
+# binding graduation wait on the integrator, and the union of the
+# per-domain tables is still closed: the gate asserts that every tracked
+# src/ file appears exactly once across ALL tables, AND that each row lives
+# in the table of the domain that owns that path.
+#
+# FORMAT: "<source-path> <model-path-or-NONE> <binding-form>"
+#
+# binding-form is one of:
+#   extraction-oracle      model extracts to an executable oracle, diffed
+#                          against the Rust at scale                 [strong]
+#   test-vector-corpus     model generates vectors the Rust asserts against
+#   argued-correspondence  human argument only -- NOT acceptable except as a
+#                          dated temporary marker
+#   NONE                   unbound: this file is frozen to edits
+#
+# Checked by verification/scripts/assert-model-code-binding-is-total.sh.
+#
+# A row graduates from NONE when this domain lands a model AND that model's
+# binding has been observed RED against deliberately broken code.  Record
+# the red observation in this domain's LEDGER.md in the same commit.
+
+src/batch.rs      NONE  NONE
+src/bin/ashdb.rs  NONE  NONE
+src/checksum.rs   verification/domains/storage-engine/models/rocq/Checksum.v  extraction-oracle
+src/database.rs   NONE  NONE
+src/directory.rs  NONE  NONE
+src/error.rs      NONE  NONE
+src/format.rs     verification/domains/storage-engine/models/rocq/Format.v  test-vector-corpus
+src/fsops.rs      NONE  NONE
+src/lib.rs        NONE  NONE
+src/manifest.rs   NONE  NONE
+src/segment.rs    NONE  NONE
+src/varint.rs     verification/domains/storage-engine/models/rocq/Varint.v  extraction-oracle
+src/view.rs       NONE  NONE
+src/vlog.rs       NONE  NONE
+src/writer.rs     NONE  NONE

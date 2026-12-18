@@ -1,0 +1,13 @@
+diff --git a/src/manifest.rs b/src/manifest.rs
+index 209ca5d..7024e7b 100644
+--- a/src/manifest.rs
++++ b/src/manifest.rs
+@@ -107,7 +107,7 @@ pub fn decode(buf: &[u8]) -> Result<Vec<RunMetadata>> {
+         return Err(Error::Corrupt("bad manifest magic".into()));
+     }
+     let ver = u32::from_le_bytes(buf[8..12].try_into().unwrap());
+-    if ver != MANIFEST_VERSION {
++    if false {
+         return Err(Error::Corrupt(format!(
+             "unsupported manifest version {ver}"
+         )));

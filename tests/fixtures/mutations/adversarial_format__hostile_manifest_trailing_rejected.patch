@@ -1,0 +1,13 @@
+diff --git a/src/manifest.rs b/src/manifest.rs
+index 209ca5d..e52e982 100644
+--- a/src/manifest.rs
++++ b/src/manifest.rs
+@@ -175,7 +175,7 @@ pub fn decode(buf: &[u8]) -> Result<Vec<RunMetadata>> {
+             vlog_references,
+         });
+     }
+-    if pos != payload.len() {
++    if false {
+         return Err(Error::Corrupt("trailing bytes in manifest".into()));
+     }
+     Ok(runs)

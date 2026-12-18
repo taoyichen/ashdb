@@ -1,0 +1,53 @@
+[package]
+name = "ashdb"
+version = "0.1.0"
+edition = "2021"
+description = "Crash-first embedded KV store: immutable snapshots, atomic link-publish commits, range queries"
+license = "MIT"
+
+# Zero dependencies by policy: primitives the format needs (checksums,
+# varints) are vendored in-tree with published test vectors. Self-contained
+# is a feature for a database that must build and audit cleanly for decades.
+[dependencies]
+
+[lints.rust]
+unsafe_code = "forbid"
+missing_debug_implementations = "allow" # File handles in most types
+unused_must_use = "deny"
+
+[lints.clippy]
+# Maximum strictness: every clippy group, not just the default.  `all` alone
+# leaves pedantic, nursery and cargo switched off, which is 387 warnings
+# this crate was never shown.
+#
+# WARN, not DENY, and the reason is a conflict between two standing orders:
+# src/ is FROZEN (a file whose binding row is NONE cannot be edited), so the
+# findings on it cannot be fixed without breaking the rule that says code
+# comes after a verified model.  Denying them would make every gate red on
+# code nobody is permitted to touch.
+#
+# The ratchet is what makes this strict rather than decorative:
+# verification/scripts/assert-clippy-findings-only-decrease.sh pins the
+# per-file count and refuses an increase.  A file that graduates its binding
+# must reach zero in the same round -- unfreezing a file and leaving its
+# findings is how a ratchet becomes a floor.
+all = { level = "warn", priority = -1 }
+pedantic = { level = "warn", priority = -1 }
+nursery = { level = "warn", priority = -1 }
+cargo = { level = "warn", priority = -1 }
+dbg_macro = "deny"
+todo = "deny"
+unimplemented = "deny"
+print_stdout = "allow" # the CLI prints
+unwrap_used = "allow"  # tests and CLI use unwrap deliberately
+
+[[bin]]
+name = "ashdb"
+path = "src/bin/ashdb.rs"
+
+[[bin]]
+name = "chronicle"
+path = "src/bin/chronicle/main.rs"
+
+[profile.release]
+opt-level = 2
